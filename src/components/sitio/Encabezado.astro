@@ -35,6 +35,13 @@ const enlaces = [
 </header>
 
 <style>
-  .encabezado { background: linear-gradient(to bottom, rgb(17 14 12 / .65), transparent); }
-  .encabezado:global(.is-solido) { background: rgb(17 14 12 / .9); backdrop-filter: blur(14px); box-shadow: 0 1px 0 rgb(255 255 255 / .06); }
+  /* Siempre con fondo propio (así el logo y los botones nunca se mezclan con las fotos);
+     al bajar se vuelve más sólido. */
+  .encabezado {
+    background: rgb(17 14 12 / .55);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    backdrop-filter: blur(14px) saturate(1.2);
+    box-shadow: 0 1px 0 rgb(255 255 255 / .08);
+  }
+  .encabezado:global(.is-solido) { background: rgb(17 14 12 / .92); }
 </style>
