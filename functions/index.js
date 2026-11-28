@@ -2,11 +2,8 @@
 // El token de MercadoPago está guardado como secreto: MP_ACCESS_TOKEN.
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { defineSecret } = require("firebase-functions/params");
-const { initializeApp } = require("firebase-admin/app");
-const { getFirestore } = require("firebase-admin/firestore");
 const { MercadoPagoConfig, Preference, Payment } = require("mercadopago");
 
-initializeApp();
 const mpAccessToken = defineSecret("MP_ACCESS_TOKEN");
 
 // A dónde vuelve el cliente después de pagar.
@@ -37,6 +34,27 @@ function direccionDeVuelta(origen) {
 const clienteMP = () => new MercadoPagoConfig({ accessToken: mpAccessToken.value(), options: { timeout: 8000 } });
 
 /**
+ * Lee un documento del menú por la API pública de Firestore (la misma que usa la web).
+ * Así el servidor no necesita permisos especiales: el menú ya es público para leer,
+ * y el precio sale de la base, nunca del navegador. Devuelve null si no existe.
+ */
+async function leerDocumento(ruta) {
+  const url = `https://firestore.googleapis.com/v1/projects/${PROYECTO_FIREBASE}/databases/(default)/documents/${ruta}`;
+  const r = await fetch(url);
+  if (r.status === 404) return null;
+  if (!r.ok) throw new HttpsError("unavailable", "No pudimos leer el menú. Probá de nuevo en un momento.");
+  const doc = await r.json();
+  const o = { id: doc.name.split("/").pop() };
+  for (const [k, v] of Object.entries(doc.fields || {})) {
+    if ("stringValue" in v) o[k] = v.stringValue;
+    else if ("integerValue" in v) o[k] = Number(v.integerValue);
+    else if ("doubleValue" in v) o[k] = Number(v.doubleValue);
+    else if ("booleanValue" in v) o[k] = v.booleanValue;
+  }
+  return o;
+}
+
+/**
  * Crea el link de pago.
  * Recibe sólo { id, quantity } de cada producto: el PRECIO lo busca acá en la base,
  * así nadie puede cambiarlo desde el navegador.
@@ -47,21 +65,21 @@ exports.createPreference = onCall({ secrets: [mpAccessToken] }, async (request) 
     throw new HttpsError("invalid-argument", "El carrito está vacío.");
   }
 
-  const db = getFirestore();
-  const docs = await db.getAll(...cart.map((i) => db.collection("products").doc(String(i.id))));
+  const productos = await Promise.all(cart.map((i) => leerDocumento(`products/${encodeURIComponent(String(i.id))}`)));
 
-  const items = docs.map((d, idx) => {
+  const items = productos.map((p, idx) => {
     const cantidad = Math.floor(Number(cart[idx].quantity));
-    if (!d.exists) throw new HttpsError("not-found", "Un producto del carrito ya no existe. Recargá la página.");
-    const p = d.data();
+    if (!p) throw new HttpsError("not-found", "Un producto del carrito ya no existe. Recargá la página.");
     if (p.outOfStock || p.comingSoon) throw new HttpsError("failed-precondition", `"${p.name}" no está disponible hoy.`);
     if (!(cantidad >= 1 && cantidad <= 50)) throw new HttpsError("invalid-argument", "Cantidad inválida.");
-    return { id: d.id, title: p.name, unit_price: Number(p.price), quantity: cantidad, currency_id: "ARS" };
+    const precio = Number(p.price);
+    if (!(precio > 0)) throw new HttpsError("failed-precondition", `"${p.name}" no tiene precio cargado.`);
+    return { id: p.id, title: p.name, unit_price: precio, quantity: cantidad, currency_id: "ARS" };
   });
 
   if (customerInfo.type === "delivery") {
-    const ajustes = await db.collection("settings").doc("main_settings").get();
-    const envio = Number(ajustes.data()?.deliveryCost || 0);
+    const ajustes = await leerDocumento("settings/main_settings");
+    const envio = Number(ajustes?.deliveryCost || 0);
     if (envio > 0) items.push({ id: "envio", title: "Costo de Envío 🛵", unit_price: envio, quantity: 1, currency_id: "ARS" });
   }
 
