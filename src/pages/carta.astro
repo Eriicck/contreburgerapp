@@ -1,0 +1,79 @@
+---
+import Base from '../layouts/Base.astro';
+import Carta from '../components/carta/Carta.jsx';
+import { ArrowLeft, ShoppingBag, Clock, Bike } from 'lucide-react';
+import { Marca } from '../lib/iconos.jsx';
+import { local } from '../datos-del-local.js';
+import { menuPublicado } from '../lib/menu-publicado.js';
+
+const menu = await menuPublicado();
+const anio = new Date().getFullYear();
+const horario = local.horarios.map(h => `${h.dias} · ${h.horas}`).join(' / ');
+---
+<Base titulo={`Carta · ${local.nombre}`}>
+  <div class="carta isolate min-h-[100dvh] bg-carbon text-crema">
+    <div class="grano pointer-events-none fixed inset-0 -z-10 opacity-[.06] mix-blend-overlay" aria-hidden="true"></div>
+
+    <!-- Encabezado propio de la carta: volver, logo y pedido -->
+    <header class="fixed inset-x-0 top-0 z-40 border-b border-white/10 bg-carbon/85 backdrop-blur-xl print:hidden">
+      <div class="contenedor grid h-[var(--enc)] grid-cols-[1fr_auto_1fr] items-center gap-3">
+        <a href="/" data-volver class="group inline-flex items-center gap-2 justify-self-start text-sm font-semibold text-crema/70 hover:text-crema">
+          <span class="grid h-10 w-10 place-items-center rounded-full border border-white/15 transition-colors group-hover:border-mostaza group-hover:bg-mostaza group-hover:text-carbon"><ArrowLeft size={18} aria-hidden="true" /></span>
+          <span class="hidden sm:inline">Volver</span>
+        </a>
+        <a href="/" class="titulo text-xl md:text-2xl" aria-label={`${local.nombre}, inicio`}>CONTRE<span class="text-mostaza">BURGER</span></a>
+        <button type="button" data-abrir-carrito class="btn btn-marca relative h-10 justify-self-end px-4 text-sm bajo:h-9" aria-label="Abrir tu pedido">
+          <ShoppingBag size={18} strokeWidth={2.2} aria-hidden="true" />
+          <span class="hidden sm:inline">Tu pedido</span>
+          <span data-cantidad-carrito hidden class="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-crema px-1 text-[11px] font-bold text-carbon ring-2 ring-mostaza">0</span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <!-- Tapa de la carta -->
+      <section class="contenedor pb-[clamp(2rem,6svh,4rem)] pt-[calc(var(--enc)+clamp(2.5rem,9svh,6rem))] text-center">
+        <p class="etiqueta mb-5 text-mostaza" data-reveal="fade">{local.nombre} · Carta {anio}</p>
+        <h1 class="titulo t-portada" data-split>La <span class="text-mostaza">carta.</span></h1>
+        <div class="mx-auto mt-[clamp(1.25rem,4svh,2rem)] flex max-w-2xl items-center gap-4 text-crema/30" aria-hidden="true">
+          <span class="h-px flex-1 bg-current"></span><span class="h-2 w-2 rotate-45 bg-mostaza"></span><span class="h-px flex-1 bg-current"></span>
+        </div>
+        <ul class="mx-auto mt-[clamp(1.25rem,4svh,2rem)] flex max-w-3xl flex-wrap justify-center gap-x-8 gap-y-3 text-sm text-crema/60" data-reveal="fade" style="--d:.3s">
+          <li class="inline-flex items-center gap-2"><Clock size={15} class="text-mostaza" aria-hidden="true" /> {horario}</li>
+          <li class="inline-flex items-center gap-2"><Bike size={15} class="text-mostaza" aria-hidden="true" /> Delivery en {local.zonasDeEnvio}</li>
+          <li class="inline-flex items-center gap-2"><Marca nombre="whatsapp" size={14} className="text-mostaza" /> {local.telefonoVisible}</li>
+        </ul>
+      </section>
+
+      <Carta client:load menuInicial={menu} />
+
+      <!-- Cierre -->
+      <footer class="contenedor border-t border-white/10 py-[clamp(2.5rem,8svh,5rem)] text-center print:hidden">
+        <p class="titulo text-[clamp(1.75rem,4vw,3rem)]">¿Ya elegiste?</p>
+        <div class="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+          <button type="button" data-abrir-carrito class="btn btn-marca h-14 px-8 text-base"><ShoppingBag size={18} aria-hidden="true" /> Ver mi pedido</button>
+          <a href="/" data-volver class="btn btn-vidrio h-14 px-8 text-base"><ArrowLeft size={18} aria-hidden="true" /> Volver al inicio</a>
+        </div>
+        <p class="mt-10 text-xs text-crema/40">© {anio} {local.nombre}. Precios en pesos argentinos, sujetos a cambios.</p>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    // "Volver": si llegaste desde la web, vuelve exactamente a donde estabas
+    document.querySelectorAll<HTMLAnchorElement>('[data-volver]').forEach(a => {
+      a.addEventListener('click', e => {
+        const desdeAca = document.referrer && new URL(document.referrer).origin === location.origin;
+        if (desdeAca && history.length > 1) { e.preventDefault(); history.back(); }
+      });
+    });
+  </script>
+</Base>
+
+<style>
+  /* Para imprimir la carta en papel: fondo blanco y texto oscuro */
+  @media print {
+    .carta { background: #fff !important; color: #111 !important; }
+    .carta :global(*) { color: #111 !important; background: transparent !important; box-shadow: none !important; }
+  }
+</style>

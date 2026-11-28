@@ -1,0 +1,7 @@
+---
+import Base from '../layouts/Base.astro';
+import Admin from '../components/admin/Admin.jsx';
+---
+<Base titulo="Panel · Contreburger" privada>
+  <Admin client:only="react" />
+</Base>

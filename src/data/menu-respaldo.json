@@ -1,0 +1,210 @@
+{
+  "productos": [
+    {
+      "id": "6tXnOg3vVxwhE39q170s",
+      "name": "Completa",
+      "description": "160 gr de Medallon de carne, Huevo, queso dambo, jamon cocido, lechuga, tomate, cebolla caramelizada, papas pay y adehresos especiales.",
+      "price": 13000,
+      "category": "burgers",
+      "image": "/img/contreburger-web/products/1774481572010_burger_completa_WEB2.webp",
+      "outOfStock": false,
+      "comingSoon": false
+    },
+    {
+      "id": "XYKpe0NYgcbTyJBQU3y7",
+      "name": "Doble Carne con Cheddar",
+      "description": "Dos medallon de carne de 160 gr , Cheddar, Panceta y Cebolla Caramelizada!",
+      "price": 14000,
+      "category": "burgers",
+      "image": "/img/contreburger-web/products/1774481594119_Doble_carne_con_cheddar_WEB.webp",
+      "outOfStock": false,
+      "comingSoon": false
+    },
+    {
+      "id": "jSClWBjOaQ4qNEGkEacE",
+      "name": "Carne con Cheddar",
+      "description": "160g de carne y Cheddar",
+      "price": 8500,
+      "category": "burgers",
+      "image": "/img/contreburger-web/products/1774481615953_Carne_Cheddar_WEB.webp",
+      "outOfStock": false,
+      "comingSoon": false
+    },
+    {
+      "id": "ltii2NsG4YJN6by2xjOi",
+      "name": "Mixta | Carne & Pollo",
+      "description": "160gr de carne, churraco de pechuga de pollo, Huevo, queso dambo, jamon cocido, lechuga, tomate, cebolla caramelizada, papas pay y adehresos especiales.",
+      "price": 16000,
+      "category": "burgers",
+      "image": "/img/contreburger-web/products/1774481632709_burger_completa_mixta_pollo_carne_WEB.webp",
+      "outOfStock": false,
+      "comingSoon": false
+    },
+    {
+      "id": "EjZKuNm9VGfUlo6qGYGW",
+      "name": "Empanada de Carne Mechada",
+      "description": "Carne cortada a cuchillo, jugosa y picante.",
+      "price": 1500,
+      "category": "empanadas",
+      "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT3gDwiaxDSAIkinV_1cqDznoKvTPq2n33biQ&s",
+      "outOfStock": true,
+      "comingSoon": true
+    },
+    {
+      "id": "QyjSfdwaXbWyRNHpU1j6",
+      "name": "Empanada de JyQ",
+      "description": "Jamón cocido natural y mozzarella.",
+      "price": 1400,
+      "category": "empanadas",
+      "image": "https://imag.bonviveur.com/empanadas-venezolanas-de-pollo.jpg",
+      "outOfStock": true,
+      "comingSoon": true
+    },
+    {
+      "id": "3ZPUV1BkB97U2CcRev8q",
+      "name": "Cheddar & Panceta",
+      "description": "Brutal mezcla de cheddar & panceta ahumada",
+      "price": 6000,
+      "category": "iOZtC4g7CMD2msmgdz5z",
+      "image": "/img/contreburger-web/products/1774481710218_perro_caliente_Cheddar_y_Panceta_WEB.webp",
+      "outOfStock": false,
+      "comingSoon": false
+    },
+    {
+      "id": "wDrVnqG8402stzGcIxtZ",
+      "name": "Pancho Venezolano",
+      "description": "Relleno con cebolla picadita, repollo y zanahoria rallada, cubierto con abundante queso rallado fino, papitas pay y una clásica mezcla de salsas (de ajo y especial de la casa).",
+      "price": 3800,
+      "category": "iOZtC4g7CMD2msmgdz5z",
+      "image": "/img/contreburger-web/products/1774481739199_Perro_Caliente_600x800_categoria_WEB.webp",
+      "outOfStock": false,
+      "comingSoon": false
+    },
+    {
+      "id": "d07Q4WdTximjDlZq6Dj8",
+      "name": "Tequeños Clásicos x 12",
+      "description": "Masa fina y crocante rellena de queso llanero.",
+      "price": 16000,
+      "category": "tequenos",
+      "image": "/img/contreburger-web/products/1774481769294_Teque_os_presentacion_12_WEB.webp",
+      "outOfStock": true,
+      "comingSoon": false
+    },
+    {
+      "id": "kceTRauWl1BrTq1sc3Cz",
+      "name": "Tequeños Clásicos x 6",
+      "description": "Masa fina y crocante rellena de queso llanero.",
+      "price": 9000,
+      "category": "tequenos",
+      "image": "/img/contreburger-web/products/1774481781439_Teque_os_presentacion_12_WEB.webp",
+      "outOfStock": true,
+      "comingSoon": false
+    },
+    {
+      "id": "4JgQIUXbfJ4EWIGvYb3o",
+      "name": "Chocotorta",
+      "description": "La clásica argentina, porción generosa.",
+      "price": 5800,
+      "category": "desserts",
+      "image": "/img/contreburger-web/products/1774481842476_Postre_Chocotorta.webp",
+      "outOfStock": false,
+      "comingSoon": true
+    },
+    {
+      "id": "RPVnjdMhVS4DdnCqZpUo",
+      "name": "Cheesecake",
+      "description": "Con frutos rojos patagónicos.",
+      "price": 3500,
+      "category": "desserts",
+      "image": "/img/contreburger-web/products/1774481862681_Postre_Cheescake.webp",
+      "outOfStock": true,
+      "comingSoon": true
+    },
+    {
+      "id": "WJXCbVYrLSsMRc5b4MZI",
+      "name": "Coca-Cola 600ml",
+      "description": "Botella descartable",
+      "price": 2500,
+      "category": "drinks",
+      "image": "/img/contreburger-web/products/1774654415717_Bebida_Coca.webp",
+      "outOfStock": true,
+      "comingSoon": false
+    },
+    {
+      "id": "iF7nwwTg4CGEAuI1Yxlr",
+      "name": "Cerveza Schneider 473 cm3",
+      "description": "",
+      "price": 3600,
+      "category": "drinks",
+      "image": "/img/contreburger-web/products/1774653341733_Bebida_schneider_473cm3_1_1.webp",
+      "outOfStock": true,
+      "comingSoon": false
+    }
+  ],
+  "categorias": [
+    {
+      "id": "burgers",
+      "label": "Hamburguesas",
+      "image": "/img/contreburger-web/categories/1774482250434_Hamburguesa_categoria_9_16_WEB.webp",
+      "icon": "burger",
+      "order": 1,
+      "hidden": false,
+      "outOfStock": false,
+      "comingSoon": false
+    },
+    {
+      "id": "empanadas",
+      "label": "Empanadas",
+      "image": "/img/contreburger-web/categories/1774482269475_empanadas_9_16_WEB.webp",
+      "icon": "empanada",
+      "order": 1,
+      "hidden": true,
+      "outOfStock": false,
+      "comingSoon": false
+    },
+    {
+      "id": "iOZtC4g7CMD2msmgdz5z",
+      "label": "Panchos Venezolanos",
+      "image": "/img/contreburger-web/categories/1774482302856_perro_caliente_categoria_WEB.webp",
+      "icon": "hotdog",
+      "order": 2,
+      "hidden": false,
+      "outOfStock": false,
+      "comingSoon": false
+    },
+    {
+      "id": "tequenos",
+      "label": "Tequeños",
+      "image": "/img/contreburger-web/categories/1774482320985_tequenos_9_16_WEB.webp",
+      "icon": "tequeno",
+      "order": 3,
+      "hidden": false,
+      "outOfStock": false,
+      "comingSoon": false
+    },
+    {
+      "id": "desserts",
+      "label": "Postres",
+      "image": "/img/contreburger-web/categories/1774482334308_Postre_Categoria_WEB.webp",
+      "icon": "dessert",
+      "order": 4,
+      "hidden": false,
+      "outOfStock": false,
+      "comingSoon": true
+    },
+    {
+      "id": "drinks",
+      "label": "Bebidas",
+      "image": "/img/contreburger-web/categories/1774482346180_CAtegoria_bebidas_2_9_16_WEB.webp",
+      "icon": "drink",
+      "order": 5,
+      "hidden": false,
+      "outOfStock": false,
+      "comingSoon": false
+    }
+  ],
+  "ajustes": {
+    "marqueeText": "🕰 Jue a Dom | 19:00 a 23:00 hrs • Delivey en Moreno y Paso del Rey • Pide por WhatsApp y retirá en local",
+    "deliveryCost": 2000
+  }
+}

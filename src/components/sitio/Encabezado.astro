@@ -1,0 +1,40 @@
+---
+import { ShoppingBag, BookOpen } from 'lucide-react';
+import { Marca } from '../../lib/iconos.jsx';
+import { local } from '../../datos-del-local.js';
+
+const enlaces = [
+  { href: '/carta', texto: 'Carta' },
+  { href: '#contacto', texto: 'Horarios' },
+];
+---
+<header data-encabezado class="encabezado fixed inset-x-0 top-0 z-40 transition-all duration-500">
+  <div class="contenedor flex h-[var(--enc)] items-center justify-between gap-4">
+    <a href="/" class="titulo shrink-0 text-xl text-white xl:text-2xl" aria-label={`${local.nombre}, inicio`}>
+      CONTRE<span class="text-mostaza">BURGER</span>
+    </a>
+
+    <nav aria-label="Secciones" class="hidden lg:flex items-center gap-1 rounded-full border border-white/10 bg-white/5 p-1 backdrop-blur">
+      {enlaces.map(e => (
+        <a href={e.href} class="rounded-full px-4 py-2 text-sm font-semibold text-white/75 transition-colors hover:bg-white/10 hover:text-white">{e.texto}</a>
+      ))}
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <a href="/carta" class="btn btn-vidrio h-10 px-4 text-sm lg:hidden bajo:h-9" aria-label="Ver la carta"><BookOpen size={17} aria-hidden="true" /><span class="hidden sm:inline">Carta</span></a>
+      <a href={`https://wa.me/${local.whatsapp}`} target="_blank" rel="noreferrer" class="btn btn-vidrio hidden xl:inline-flex px-4 py-2.5 text-sm">
+        <Marca nombre="whatsapp" size={16} /> {local.telefonoVisible}
+      </a>
+      <button type="button" data-abrir-carrito class="btn btn-marca relative h-10 px-4 text-sm bajo:h-9" aria-label="Abrir tu pedido">
+        <ShoppingBag size={18} strokeWidth={2.2} aria-hidden="true" />
+        <span class="hidden sm:inline">Tu pedido</span>
+        <span data-cantidad-carrito hidden class="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-carbon px-1 text-[11px] font-bold text-white ring-2 ring-mostaza">0</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<style>
+  .encabezado { background: linear-gradient(to bottom, rgb(17 14 12 / .65), transparent); }
+  .encabezado:global(.is-solido) { background: rgb(17 14 12 / .9); backdrop-filter: blur(14px); box-shadow: 0 1px 0 rgb(255 255 255 / .06); }
+</style>

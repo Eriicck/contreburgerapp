@@ -1,0 +1,87 @@
+---
+// Sección de video de marca.
+// • Si existen los archivos en public/video/, muestra el clip (horizontal en compu, vertical en celular).
+// • Si todavía no están, muestra un montaje animado con las fotos reales del local.
+// Guion, medidas y prompts para producir el clip: docs/video/GUION-VIDEO.md
+import fs from 'node:fs';
+import path from 'node:path';
+
+const carpeta = path.resolve('public/video');
+const existe = (n: string) => fs.existsSync(path.join(carpeta, n));
+const clip = {
+  horizontal: existe('contreburger-16x9.mp4') ? '/video/contreburger-16x9.mp4' : null,
+  vertical: existe('contreburger-9x16.mp4') ? '/video/contreburger-9x16.mp4' : null,
+  poster: existe('contreburger-poster.webp') ? '/video/contreburger-poster.webp' : '/img/portada/portada-3.webp',
+};
+const hayVideo = Boolean(clip.horizontal || clip.vertical);
+
+const p = '/img/contreburger-web/products/';
+// Tres columnas de fotos que se van alternando (en celular se ve sólo la del medio)
+const columnas = [
+  [p + '1774481594119_Doble_carne_con_cheddar_WEB.webp', p + '1774481710218_perro_caliente_Cheddar_y_Panceta_WEB.webp', p + '1774481615953_Carne_Cheddar_WEB.webp'],
+  [p + '1774481572010_burger_completa_WEB2.webp', p + '1774481632709_burger_completa_mixta_pollo_carne_WEB.webp', p + '1774481739199_Perro_Caliente_600x800_categoria_WEB.webp'],
+  [p + '1774481769294_Teque_os_presentacion_12_WEB.webp', p + '1774481755893_Tequeno-Especiales_WEB.webp', p + 'header_2_WEB.webp'],
+];
+---
+<section id="video" class="relative overflow-hidden bg-carbon" aria-label="Contreburger en video">
+  <div class="relative h-[clamp(22rem,78svh,48rem)] w-full" data-reveal="cortina">
+    {hayVideo ? (
+      <video
+        class="asentar absolute inset-0 h-full w-full object-cover"
+        data-video-marca
+        data-horizontal={clip.horizontal ?? clip.vertical}
+        data-vertical={clip.vertical ?? clip.horizontal}
+        poster={clip.poster}
+        muted
+        loop
+        playsinline
+        preload="none"
+        aria-label="Video de Contreburger"
+      ></video>
+    ) : (
+      <div class="asentar absolute inset-0 grid grid-cols-1 gap-2 p-2 md:grid-cols-3" aria-hidden="true">
+        {columnas.map((fotos, c) => (
+          <div class:list={['relative overflow-hidden rounded-[1.75rem]', c !== 1 && 'hidden md:block']}>
+            {fotos.map((src, i) => (
+              <img src={src} alt="" loading="lazy" decoding="async" class="montaje absolute inset-0 h-full w-full object-cover"
+                style={`--retraso:${(i * 4 + c * 1.3).toFixed(1)}s`} />
+            ))}
+          </div>
+        ))}
+      </div>
+    )}
+    <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-carbon/70 via-transparent to-carbon/30"></div>
+  </div>
+</section>
+
+<style>
+  /* Montaje: cada foto aparece, hace un zoom lento y se funde con la siguiente (ciclo de 12 s) */
+  .montaje { opacity: 0; animation: montaje 12s var(--retraso, 0s) infinite; }
+  @keyframes montaje {
+    0% { opacity: 0; transform: scale(1.12); }
+    8% { opacity: 1; }
+    33% { opacity: 1; }
+    42% { opacity: 0; transform: scale(1); }
+    100% { opacity: 0; transform: scale(1); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .montaje { animation: none; }
+    .montaje:first-child { opacity: 1; }
+  }
+</style>
+
+<script>
+  // El video se carga y reproduce sólo cuando la sección está en pantalla (ahorra datos en celulares).
+  const video = document.querySelector<HTMLVideoElement>('[data-video-marca]');
+  if (video) {
+    const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const fuente = () => (matchMedia('(max-aspect-ratio: 4/5)').matches ? video.dataset.vertical : video.dataset.horizontal) || '';
+    if (quieto) video.controls = true;
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) {
+        if (!video.src) video.src = fuente();
+        if (!quieto) video.play().catch(() => {});
+      } else video.pause();
+    }, { threshold: 0.25 }).observe(video);
+  }
+</script>

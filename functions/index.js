@@ -1,66 +1,95 @@
-const { onCall } = require("firebase-functions/v2/https");
+// Funciones de pago con MercadoPago (corren en los servidores de Firebase, no en el navegador).
+// El token de MercadoPago está guardado como secreto: MP_ACCESS_TOKEN.
+const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { defineSecret } = require("firebase-functions/params");
-const { MercadoPagoConfig, Preference } = require("mercadopago");
+const { initializeApp } = require("firebase-admin/app");
+const { getFirestore } = require("firebase-admin/firestore");
+const { MercadoPagoConfig, Preference, Payment } = require("mercadopago");
 
-// 1. Llamamos al secreto que guardaste en tu terminal en el Paso 1
+initializeApp();
 const mpAccessToken = defineSecret("MP_ACCESS_TOKEN");
 
-// 2. Creamos la función que React va a llamar cuando el cliente presione "Pagar"
+// A dónde vuelve el cliente después de pagar.
+// Por defecto, el dominio. Si el pago se hizo desde otra dirección TUYA (la de Firebase o una
+// dirección de prueba de Firebase Hosting), vuelve ahí, así se puede probar antes de mudar el dominio.
+const SITIO = "https://contreburger.com";
+const PROYECTO = "contreburger-web";
+const DIRECCIONES_PERMITIDAS = [
+  SITIO,
+  "https://www.contreburger.com",
+  `https://${PROYECTO}.web.app`,
+  `https://${PROYECTO}.firebaseapp.com`,
+];
+function direccionDeVuelta(origen) {
+  const o = String(origen || "");
+  if (DIRECCIONES_PERMITIDAS.includes(o)) return o;
+  // Direcciones de prueba: https://contreburger-web--NOMBRE-xxxx.web.app
+  if (new RegExp(`^https://${PROYECTO}--[a-z0-9-]+\\.web\\.app$`).test(o)) return o;
+  return SITIO;
+}
+
+const clienteMP = () => new MercadoPagoConfig({ accessToken: mpAccessToken.value(), options: { timeout: 8000 } });
+
+/**
+ * Crea el link de pago.
+ * Recibe sólo { id, quantity } de cada producto: el PRECIO lo busca acá en la base,
+ * así nadie puede cambiarlo desde el navegador.
+ */
 exports.createPreference = onCall({ secrets: [mpAccessToken] }, async (request) => {
-    try {
-        // Inicializamos Mercado Pago de forma segura (el secreto nunca baja al navegador)
-        const client = new MercadoPagoConfig({ 
-            accessToken: mpAccessToken.value(), 
-            options: { timeout: 5000 } 
-        });
+  const { cart, customerInfo = {} } = request.data || {};
+  if (!Array.isArray(cart) || cart.length === 0 || cart.length > 40) {
+    throw new HttpsError("invalid-argument", "El carrito está vacío.");
+  }
 
-        // Extraemos los datos que nos va a mandar tu App.jsx
-        const { cart, deliveryCost, customerInfo } = request.data;
+  const db = getFirestore();
+  const docs = await db.getAll(...cart.map((i) => db.collection("products").doc(String(i.id))));
 
-        // Transformamos tu carrito al formato estricto que exige MercadoPago
-        const items = cart.map(item => ({
-            title: `${item.quantity}x ${item.name}`, // Ej: 2x Vikinga
-            unit_price: Number(item.price),
-            quantity: Number(item.quantity),
-            currency_id: "ARS",
-        }));
+  const items = docs.map((d, idx) => {
+    const cantidad = Math.floor(Number(cart[idx].quantity));
+    if (!d.exists) throw new HttpsError("not-found", "Un producto del carrito ya no existe. Recargá la página.");
+    const p = d.data();
+    if (p.outOfStock || p.comingSoon) throw new HttpsError("failed-precondition", `"${p.name}" no está disponible hoy.`);
+    if (!(cantidad >= 1 && cantidad <= 50)) throw new HttpsError("invalid-argument", "Cantidad inválida.");
+    return { id: d.id, title: p.name, unit_price: Number(p.price), quantity: cantidad, currency_id: "ARS" };
+  });
 
-        // Si hay costo de envío (Delivery), lo agregamos como un ítem más a la factura
-        if (deliveryCost > 0) {
-            items.push({
-                title: "Costo de Envío 🛵",
-                unit_price: Number(deliveryCost),
-                quantity: 1,
-                currency_id: "ARS",
-            });
-        }
+  if (customerInfo.type === "delivery") {
+    const ajustes = await db.collection("settings").doc("main_settings").get();
+    const envio = Number(ajustes.data()?.deliveryCost || 0);
+    if (envio > 0) items.push({ id: "envio", title: "Costo de Envío 🛵", unit_price: envio, quantity: 1, currency_id: "ARS" });
+  }
 
-        // Creamos la "Preferencia" (La intención de cobro)
-        const preference = new Preference(client);
-        const response = await preference.create({
-            body: {
-                items: items,
-                payer: {
-                    name: customerInfo.name,
-                },
-                // A dónde vuelve el cliente después de pagar
-                back_urls: {
-                    success: "https://contreburger.com/", 
-                    failure: "https://contreburger.com/",
-                    pending: "https://contreburger.com/"
-                },
-                auto_return: "approved",
-            }
-        });
+  const referencia = "CB-" + Date.now().toString(36).toUpperCase();
+  const vuelta = direccionDeVuelta(request.data?.origen);
+  try {
+    const respuesta = await new Preference(clienteMP()).create({
+      body: {
+        items,
+        payer: { name: String(customerInfo.name || "").slice(0, 80) },
+        external_reference: referencia,
+        back_urls: { success: vuelta + "/", failure: vuelta + "/", pending: vuelta + "/" },
+        auto_return: "approved",
+      },
+    });
+    return { id: respuesta.id, init_point: respuesta.init_point };
+  } catch (error) {
+    console.error("Error de MercadoPago al crear el pago:", error);
+    throw new HttpsError("internal", "No se pudo generar el link de pago.");
+  }
+});
 
-        // Le devolvemos a React el link mágico de cobro
-        return {
-            id: response.id,
-            init_point: response.init_point // Este es el link azul de MP
-        };
-
-    } catch (error) {
-        console.error("Error fatal en MercadoPago:", error);
-        throw new Error("No se pudo generar el link de pago");
-    }
+/**
+ * Le pregunta a MercadoPago si un pago está aprobado de verdad.
+ * La web sólo muestra "¡Pago exitoso!" si esto dice "approved".
+ */
+exports.verificarPago = onCall({ secrets: [mpAccessToken] }, async (request) => {
+  const id = String(request.data?.paymentId || "");
+  if (!/^\d{5,25}$/.test(id)) throw new HttpsError("invalid-argument", "Comprobante inválido.");
+  try {
+    const pago = await new Payment(clienteMP()).get({ id });
+    return { status: pago.status, total: pago.transaction_amount, referencia: pago.external_reference || null };
+  } catch (error) {
+    console.error("No se pudo consultar el pago", id, error?.message);
+    throw new HttpsError("not-found", "No encontramos ese pago.");
+  }
 });

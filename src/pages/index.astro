@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import Encabezado from '../components/sitio/Encabezado.astro';
+import Portada from '../components/sitio/Portada.astro';
+import Video from '../components/sitio/Video.astro';
+import Pie from '../components/sitio/Pie.astro';
+import Tienda from '../components/tienda/Tienda.jsx';
+import { respaldo } from '../datos-del-local.js';
+import { menuPublicado } from '../lib/menu-publicado.js';
+
+const menu = await menuPublicado();
+const cinta = menu.ajustes.marqueeText || respaldo.textoCinta;
+---
+<Base>
+  <Encabezado />
+  <main>
+    <Portada cinta={cinta} />
+    <!-- Categorías + menú + carrito + checkout (parte interactiva) -->
+    <Tienda client:load menuInicial={menu} />
+    <Video />
+  </main>
+  <Pie />
+</Base>
