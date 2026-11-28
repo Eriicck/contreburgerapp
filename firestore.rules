@@ -12,7 +12,7 @@ service cloud.firestore {
 
     function esDueno() {
       return request.auth != null
-        && request.auth.uid in ['PEGAR_UID_DEL_DUENO'];
+        && request.auth.uid in ['ZrcKtdzJrANU9n8iMka9euXY0sb2'];
     }
 
     // Menú: lectura pública, escritura sólo del dueño
