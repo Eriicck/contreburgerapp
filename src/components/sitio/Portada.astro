@@ -1,0 +1,70 @@
+---
+import { ArrowRight, Clock, Bike, CreditCard, Asterisk } from 'lucide-react';
+import { Marca, sinEmojis } from '../../lib/iconos.jsx';
+import { local } from '../../datos-del-local.js';
+
+interface Props { cinta: string }
+const cinta = sinEmojis(Astro.props.cinta);
+
+// La última palabra del título va en color de marca
+const palabras = local.tituloPortada.trim().split(/\s+/);
+const ultimaPalabra = palabras.pop();
+const inicioTitulo = palabras.join(' ');
+
+const fotos = ['/img/portada/portada-1.webp', '/img/portada/portada-2.webp', '/img/portada/portada-3.webp'];
+const horario = local.horarios.map(h => `${h.dias} · ${h.horas}`).join(' / ');
+const datos = [
+  { Icono: Clock, texto: horario },
+  { Icono: Bike, texto: `Delivery en ${local.zonasDeEnvio}` },
+  { Icono: CreditCard, texto: 'MercadoPago o efectivo' },
+];
+---
+<!-- Portada: ocupa al menos la pantalla (svh) y puede crecer si el contenido no entra.
+     El padding de arriba reserva el lugar del encabezado, así nunca se pisan. -->
+<section class="relative flex min-h-[100svh] flex-col overflow-hidden bg-carbon text-white" aria-label="Portada">
+  <div class="absolute inset-0" data-parallax="0.35" style="transform: translate3d(0, var(--py, 0), 0)">
+    {fotos.map((src, i) => (
+      <img src={src} alt="" class:list={['portada absolute inset-0 h-full w-full object-cover transition-opacity duration-[1500ms]', i === 0 ? 'opacity-100 is-activa' : 'opacity-0']}
+        fetchpriority={i === 0 ? 'high' : 'low'} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
+    ))}
+  </div>
+  <div class="absolute inset-0 bg-gradient-to-t from-carbon via-carbon/60 to-carbon/40"></div>
+  <div class="absolute inset-0 bg-gradient-to-r from-carbon/85 via-carbon/30 to-transparent"></div>
+  <div class="grano pointer-events-none absolute inset-0 opacity-[.07] mix-blend-overlay"></div>
+
+  <div class="contenedor relative z-10 flex flex-1 flex-col justify-end pb-[clamp(2rem,7svh,6rem)] pt-[calc(var(--enc)+clamp(1.5rem,6svh,4rem))]">
+    <p class="etiqueta mb-[clamp(.75rem,2.5svh,1.25rem)] flex items-center gap-2 text-mostaza" data-reveal="fade">
+      <span class="h-px w-8 bg-mostaza"></span> Hamburguesas en {local.zonasDeEnvio.split(' y ')[0]}
+    </p>
+    <h1 class="titulo t-portada max-w-[14ch]" data-split>
+      {inicioTitulo} <span class="text-mostaza">{ultimaPalabra}</span>
+    </h1>
+    <p class="mt-[clamp(.75rem,3svh,1.5rem)] max-w-xl text-[clamp(.95rem,1.1vw+.5rem,1.125rem)] text-white/75" data-reveal="fade" style="--d:.35s">{local.presentacion}</p>
+    <div class="mt-[clamp(1rem,4svh,2rem)] flex flex-col gap-3 sm:flex-row" data-reveal="fade" style="--d:.5s">
+      <a href="/carta" class="btn btn-marca h-[clamp(3rem,7svh,3.5rem)] px-7 text-base">Ver la carta <ArrowRight size={18} aria-hidden="true" /></a>
+      <a href={`https://wa.me/${local.whatsapp}`} target="_blank" rel="noreferrer" class="btn btn-vidrio h-[clamp(3rem,7svh,3.5rem)] px-7 text-base">
+        <Marca nombre="whatsapp" size={18} /> Pedir por WhatsApp
+      </a>
+    </div>
+    <ul class="mt-[clamp(1.25rem,5svh,2.5rem)] grid gap-3 border-t border-white/10 pt-[clamp(.9rem,3svh,1.5rem)] text-sm text-white/70 sm:grid-cols-3" data-reveal="fade" style="--d:.65s">
+      {datos.map(({ Icono, texto }) => (
+        <li class="flex items-center gap-3">
+          <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/10 text-mostaza bajo:h-8 bajo:w-8"><Icono size={16} aria-hidden="true" /></span>
+          {texto}
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<!-- Cinta con el anuncio del panel -->
+<div class="relative z-10 overflow-hidden bg-mostaza py-3 text-carbon" aria-label="Anuncio">
+  <div class="animate-cinta flex w-max items-center gap-8 whitespace-nowrap">
+    {[...Array(6)].map((_, i) => (
+      <>
+        <span data-cinta class="etiqueta text-[0.8rem]" aria-hidden={i > 0 ? 'true' : undefined}>{cinta}</span>
+        <Asterisk size={16} strokeWidth={3} aria-hidden="true" />
+      </>
+    ))}
+  </div>
+</div>

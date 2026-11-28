@@ -1,0 +1,55 @@
+---
+import '@fontsource-variable/inter';
+import '@fontsource-variable/bricolage-grotesque';
+import '../styles/global.css';
+import { local, tecnico } from '../datos-del-local.js';
+
+interface Props {
+  titulo?: string;
+  privada?: boolean; // admin, login, calculadora: no se indexan, sin Pixel ni animaciones
+}
+const { titulo = `${local.nombre} – Hamburguesas en Moreno`, privada = false } = Astro.props;
+const descripcion = `${local.nombre} – ${local.descripcion} Pedí por WhatsApp o pagá con MercadoPago.`;
+const canonica = new URL(Astro.url.pathname, local.dominio).href;
+const imagenOg = new URL('/img/portada/portada-1.webp', local.dominio).href;
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#110e0c" />
+    <title>{titulo}</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+
+    {privada ? (
+      <meta name="robots" content="noindex, nofollow" />
+    ) : (
+      <>
+        <meta name="description" content={descripcion} />
+        <meta name="robots" content="index, follow" />
+        <link rel="canonical" href={canonica} />
+        <meta name="facebook-domain-verification" content={tecnico.facebookDomainVerification} />
+        <meta property="og:title" content={local.nombre} />
+        <meta property="og:description" content={local.descripcion} />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content={canonica} />
+        <meta property="og:image" content={imagenOg} />
+        <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
+        <script is:inline define:vars={{ pixel: tecnico.metaPixelId }}>
+          !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+          n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+          n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+          t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+          document,'script','https://connect.facebook.net/en_US/fbevents.js');
+          fbq('init', pixel); fbq('track', 'PageView');
+        </script>
+      </>
+    )}
+  </head>
+  <body class="min-h-[100dvh]">
+    <slot />
+    {!privada && <script src="../scripts/animaciones.js"></script>}
+  </body>
+</html>

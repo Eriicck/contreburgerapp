@@ -1,0 +1,29 @@
+rules_version = '2';
+
+// Reglas de la base de datos (Firestore).
+// Idea: cualquiera puede VER el menú; sólo el dueño puede CAMBIARLO.
+//
+// ⚠️ Antes de publicar estas reglas, reemplazá PEGAR_UID_DEL_DUENO por el UID del dueño
+//    (Firebase Console → Authentication → Users → columna "User UID"). Ver LEEME.md.
+//    Mientras diga PEGAR_UID_DEL_DUENO, nadie puede editar (es lo más seguro).
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function esDueno() {
+      return request.auth != null
+        && request.auth.uid in ['ZrcKtdzJrANU9n8iMka9euXY0sb2'];
+    }
+
+    // Menú: lectura pública, escritura sólo del dueño
+    match /products/{id}   { allow read: if true; allow write: if esDueno(); }
+    match /categories/{id} { allow read: if true; allow write: if esDueno(); }
+    match /settings/{id}   { allow read: if true; allow write: if esDueno(); }
+
+    // Documento "llave": el panel intenta leerlo para saber si entró el dueño
+    match /admin/{id} { allow read, write: if esDueno(); }
+
+    // Todo lo demás: cerrado
+    match /{document=**} { allow read, write: if false; }
+  }
+}

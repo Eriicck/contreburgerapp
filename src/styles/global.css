@@ -1,0 +1,110 @@
+@import "tailwindcss";
+
+/* ============ Identidad visual ============ */
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Inter Variable", ui-sans-serif, sans-serif;
+
+  --color-carbon: #110e0c;        /* fondo oscuro */
+  --color-carbon-2: #1b1714;      /* tarjetas sobre oscuro */
+  --color-carbon-3: #2a2420;      /* bordes sobre oscuro */
+  --color-crema: #f6f0e7;         /* fondo claro */
+  --color-papel: #fffaf3;         /* tarjetas sobre claro */
+  --color-tinta: #1a1613;         /* texto principal */
+  --color-humo: #6e655d;          /* texto secundario */
+  --color-linea: #e7ded2;         /* bordes sobre claro */
+  --color-mostaza: #f2a516;       /* color de marca */
+  --color-mostaza-2: #ffbd3d;
+  --color-mostaza-3: #fff1d6;
+  --color-ketchup: #c4371f;       /* alertas / sin stock */
+  --color-albahaca: #2f7a4a;      /* gratis / ok */
+
+  --ease-suave: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-cortina: cubic-bezier(0.77, 0, 0.18, 1);
+}
+
+/* "bajo" = pantallas bajas (notebooks con escala de Windows, celulares acostados).
+   Se usa como prefijo: bajo:py-4 */
+@custom-variant bajo (@media (max-height: 760px));
+
+/* ============ Escala: todo crece y se achica según el ANCHO y el ALTO de la pantalla ============ */
+:root {
+  --enc: 4rem;                                             /* alto del encabezado */
+  --gutter: clamp(1rem, 4vw, 2rem);                        /* margen lateral */
+  --seccion: clamp(3.5rem, min(10vw, 12svh), 8rem);        /* aire arriba/abajo de cada sección */
+  --t-portada: clamp(2.5rem, min(8.5vw, 12.5svh), 8rem);   /* título de la portada */
+  --t-seccion: clamp(2.25rem, min(6vw, 9svh), 4.75rem);    /* títulos de sección */
+  --t-cierre: clamp(2.4rem, min(7vw, 11svh), 6.5rem);      /* título del pie */
+}
+@media (min-width: 768px) and (min-height: 761px) { :root { --enc: 5rem; } }
+
+@layer base {
+  *, ::after, ::before, ::backdrop, ::file-selector-button { border-color: var(--color-linea); }
+  html { scroll-padding-top: var(--enc); }
+  html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+  body { font-family: var(--font-sans); background: var(--color-crema); color: var(--color-tinta); -webkit-font-smoothing: antialiased; }
+  button:not(:disabled), [role="button"]:not(:disabled), label[for] { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-mostaza); outline-offset: 2px; }
+  ::selection { background: var(--color-mostaza); color: var(--color-carbon); }
+}
+
+@layer components {
+  .titulo { font-family: var(--font-display); font-weight: 800; letter-spacing: -0.03em; line-height: 0.95; }
+  .t-portada { font-size: var(--t-portada); }
+  .t-seccion { font-size: var(--t-seccion); }
+  .t-cierre { font-size: var(--t-cierre); }
+  .seccion-y { padding-block: var(--seccion); }
+  .contenedor { width: 100%; max-width: 80rem; margin-inline: auto; padding-inline: var(--gutter); }
+  .etiqueta { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 999px; font-weight: 700; transition: transform .25s var(--ease-suave), background-color .2s, color .2s, box-shadow .25s; }
+  .btn:active { transform: scale(0.97); }
+  .btn-marca { background: var(--color-mostaza); color: var(--color-carbon); box-shadow: 0 10px 30px -10px rgb(242 165 22 / .6); }
+  .btn-marca:hover { background: var(--color-mostaza-2); transform: translateY(-2px); }
+  .btn-oscuro { background: var(--color-carbon); color: #fff; }
+  .btn-oscuro:hover { background: #000; transform: translateY(-2px); }
+  .btn-vidrio { background: rgb(255 255 255 / .08); color: #fff; border: 1px solid rgb(255 255 255 / .18); backdrop-filter: blur(8px); }
+  .btn-vidrio:hover { background: rgb(255 255 255 / .16); }
+  .campo { width: 100%; border-radius: 0.9rem; border: 1px solid var(--color-linea); background: #fff; padding: 0.8rem 1rem; font-size: 0.95rem; transition: border-color .2s, box-shadow .2s; }
+  .campo:focus { outline: none; border-color: var(--color-mostaza); box-shadow: 0 0 0 4px rgb(242 165 22 / .18); }
+  .campo::placeholder { color: #a59b91; }
+}
+
+.scrollbar-hide::-webkit-scrollbar { display: none; }
+.scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+.grano { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E"); }
+
+/* ============ Cinta que se desplaza ============ */
+@keyframes cinta { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.animate-cinta { animation: cinta 38s linear infinite; }
+
+/* ============ Portada: zoom lento de las fotos ============ */
+@keyframes kenburns { from { transform: scale(1.08); } to { transform: scale(1.0); } }
+.portada.is-activa { animation: kenburns 7s var(--ease-suave) both; }
+
+/* ============ Animaciones al ir bajando (las activa src/scripts/animaciones.js) ============ */
+.js [data-reveal="fade"] { opacity: 0; transform: translateY(22px); transition: opacity .9s var(--ease-suave) var(--d, 0s), transform .9s var(--ease-suave) var(--d, 0s); }
+.js [data-reveal="fade"][data-visto] { opacity: 1; transform: none; }
+
+.js [data-reveal="zoom"] { opacity: 0; transform: translateY(28px) scale(.96); transition: opacity .8s var(--ease-suave) var(--d, 0s), transform .9s var(--ease-suave) var(--d, 0s); }
+.js [data-reveal="zoom"][data-visto] { opacity: 1; transform: none; }
+
+/* Fotos: se descubren como una cortina (una capa que se corre hacia arriba) */
+.js [data-reveal="cortina"]::after { content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none; background: var(--cortina, var(--color-carbon)); transform-origin: top; transition: transform 1.2s var(--ease-cortina) var(--d, 0s); }
+.js [data-reveal="cortina"][data-visto]::after { transform: scaleY(0); }
+.js [data-reveal="cortina"] .asentar { transform: scale(1.15); transition: transform 1.8s var(--ease-suave) var(--d, 0s); }
+.js [data-reveal="cortina"][data-visto] .asentar { transform: none; }
+
+/* Títulos: cada palabra sube desde abajo */
+.js [data-split] { visibility: hidden; }
+.js [data-split].is-split { visibility: visible; }
+.pal { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; margin-bottom: -.08em; }
+.pal > span { display: inline-block; transform: translateY(105%); transition: transform 1s var(--ease-suave); transition-delay: calc(var(--i) * 60ms + var(--d, 0s)); }
+.js [data-split][data-visto] .pal > span { transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .animate-cinta, .portada.is-activa { animation: none; }
+  .js [data-reveal], .js [data-reveal] .asentar, .pal > span { transition: none !important; transform: none !important; opacity: 1 !important; }
+  .js [data-reveal="cortina"]::after { display: none; }
+  .js [data-split] { visibility: visible; }
+}

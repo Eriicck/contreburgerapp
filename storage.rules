@@ -1,0 +1,31 @@
+rules_version = '2';
+
+// Reglas de las fotos (Firebase Storage).
+// Cualquiera puede ver una foto si tiene el link, pero nadie puede listar todas.
+// Sólo el dueño puede subir fotos (imágenes de menos de 5 MB).
+//
+// ⚠️ Reemplazá PEGAR_UID_DEL_DUENO (en la regla de abajo) igual que en firestore.rules.
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function esDueno() {
+      return request.auth != null
+        && request.auth.uid in ['ZrcKtdzJrANU9n8iMka9euXY0sb2'];
+    }
+
+    match /{carpeta}/{archivo} {
+      allow get: if carpeta in ['products', 'categories'];
+      allow list: if false;
+      allow create, update: if esDueno()
+        && carpeta in ['products', 'categories']
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+      allow delete: if esDueno();
+    }
+
+    match /{todo=**} {
+      allow read, write: if false;
+    }
+  }
+}

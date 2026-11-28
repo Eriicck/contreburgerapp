@@ -1,0 +1,7 @@
+---
+import Base from '../layouts/Base.astro';
+import CalculadoraPrivada from '../components/CalculadoraPrivada.jsx';
+---
+<Base titulo="Calculadora · Contreburger" privada>
+  <CalculadoraPrivada client:only="react" />
+</Base>
