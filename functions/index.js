@@ -10,21 +10,27 @@ initializeApp();
 const mpAccessToken = defineSecret("MP_ACCESS_TOKEN");
 
 // A dónde vuelve el cliente después de pagar.
-// Por defecto, el dominio. Si el pago se hizo desde otra dirección TUYA (la de Firebase o una
-// dirección de prueba de Firebase Hosting), vuelve ahí, así se puede probar antes de mudar el dominio.
-const SITIO = "https://contreburger.com";
-const PROYECTO = "contreburger-web";
+// Vuelve a la misma dirección desde donde pagó, SÓLO si es una dirección tuya.
+// Si no, vuelve a SITIO (la web publicada en Netlify).
+// Cuando compres un dominio propio, cambiá SITIO y agregalo a la lista.
+const SITIO = "https://contreburgerapp.netlify.app";
+const PROYECTO_FIREBASE = "contreburger-web";
+const SITIO_NETLIFY = "contreburgerapp";
 const DIRECCIONES_PERMITIDAS = [
   SITIO,
-  "https://www.contreburger.com",
-  `https://${PROYECTO}.web.app`,
-  `https://${PROYECTO}.firebaseapp.com`,
+  `https://${PROYECTO_FIREBASE}.web.app`,
+  `https://${PROYECTO_FIREBASE}.firebaseapp.com`,
+];
+const DIRECCIONES_DE_PRUEBA = [
+  // Vistas previas de Netlify: https://deploy-preview-1--contreburgerapp.netlify.app
+  new RegExp(`^https://[a-z0-9-]+--${SITIO_NETLIFY}\\.netlify\\.app$`),
+  // Direcciones de prueba de Firebase: https://contreburger-web--prueba-xxxx.web.app
+  new RegExp(`^https://${PROYECTO_FIREBASE}--[a-z0-9-]+\\.web\\.app$`),
 ];
 function direccionDeVuelta(origen) {
   const o = String(origen || "");
   if (DIRECCIONES_PERMITIDAS.includes(o)) return o;
-  // Direcciones de prueba: https://contreburger-web--NOMBRE-xxxx.web.app
-  if (new RegExp(`^https://${PROYECTO}--[a-z0-9-]+\\.web\\.app$`).test(o)) return o;
+  if (DIRECCIONES_DE_PRUEBA.some(r => r.test(o))) return o;
   return SITIO;
 }
 

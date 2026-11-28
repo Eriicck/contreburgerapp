@@ -12,7 +12,7 @@ abrí la carpeta en el Explorador de Windows, hacé clic en la barra de direcci�
 
 | Quiero cambiar…                                    | Dónde                                    |
 |----------------------------------------------------|------------------------------------------|
-| Productos, precios, stock, fotos, cinta, envío     | El panel: `contreburger.com/admin` (se ve al instante, sin publicar) |
+| Productos, precios, stock, fotos, cinta, envío     | El panel: `contreburgerapp.netlify.app/admin` (se ve al instante, sin publicar) |
 | Qué productos van en "Los más pedidos" del inicio  | El panel → Productos → interruptor **Destacado** |
 | Teléfono, WhatsApp, dirección, horarios, redes     | `src/datos-del-local.js` (y después publicar) |
 | Quién es el dueño                                  | `firestore.rules` y `storage.rules`       |
@@ -72,58 +72,40 @@ Una sola vez. Pensalo como cambiar la cerradura antes de mudarte.
    firebase functions:secrets:set MP_ACCESS_TOKEN
    ```
 
-## Probar MercadoPago antes de mudar el dominio
+## Probar MercadoPago antes de publicar
 
-En tu compu (`localhost`) el pago no se puede probar completo, porque MercadoPago necesita devolverte a una dirección `https`. La solución es una **dirección de prueba** de Firebase: gratis, privada (nadie la conoce) y no toca tu dominio.
+En tu compu (`localhost`) el pago no se puede probar completo, porque MercadoPago necesita devolverte a una dirección `https`. Usá la **vista previa de Netlify** del pull request (por ejemplo `https://deploy-preview-1--contreburgerapp.netlify.app`): es privada y no toca la web en vivo.
 
-1. Armá la web:
-   ```powershell
-   npm run build
-   ```
-2. Publicala en una dirección de prueba (dura 7 días):
-   ```powershell
-   firebase hosting:channel:deploy prueba
-   ```
-   Al terminar te muestra un link del estilo `https://contreburger-web--prueba-xxxx.web.app`.
-3. Abrí ese link en el celular y hacé **una compra real chica**, por ejemplo el producto más barato, pagando con MercadoPago.
-4. Revisá que pase todo: pagás → volvés a esa misma dirección → aparece **"¡Pago aprobado!"** → el botón arma el mensaje de WhatsApp.
-5. Devolvete la plata desde la app de MercadoPago: *Actividad* → el pago → **Devolver dinero**.
+1. Abrí la vista previa en el celular y hacé **una compra real chica**, por ejemplo el producto más barato, pagando con MercadoPago.
+2. Revisá que pase todo: pagás → volvés a esa misma dirección → aparece **"¡Pago aprobado!"** → el botón arma el mensaje de WhatsApp.
+3. Devolvete la plata desde la app de MercadoPago: *Actividad* → el pago → **Devolver dinero**.
 
-El servidor de pagos sólo devuelve al cliente a direcciones tuyas: contreburger.com, `contreburger-web.web.app` o las de prueba. Cualquier otra vuelve a contreburger.com.
+En las vistas previas, Netlify muestra abajo una barra ("Collaborate / Log in") que puede tapar botones: cerrala con la **X**, o apagala en Netlify → *Deploy Previews* → **Netlify Drawer**.
 
-## Publicar la web (gratis)
+El servidor de pagos sólo devuelve al cliente a direcciones tuyas: `contreburgerapp.netlify.app`, sus vistas previas, `contreburger-web.web.app` o las direcciones de prueba de Firebase. Cualquier otra vuelve a `contreburgerapp.netlify.app`.
 
-### Opción A — Firebase Hosting (recomendada: ya usás Firebase)
+## Publicar la web
 
-```powershell
-npm run build
-```
+La web se publica en **Netlify**, conectado al repositorio de GitHub `Eriicck/contreburgerapp`:
 
-```powershell
-firebase deploy --only hosting
-```
+- Lo que se sube a la rama **`main`** se publica solo en **https://contreburgerapp.netlify.app** (la web en vivo).
+- Lo que se sube a otra rama con un pull request abierto genera una **vista previa** con su propio link, sin tocar la web en vivo.
 
-Queda en `https://contreburger-web.web.app`. Es gratis dentro de una cuota que para un local sobra.
+Cada vez que cambies `datos-del-local.js` o el diseño, hay que subirlo a GitHub. Los precios y el stock **no**: la web los busca en vivo desde el panel.
 
-### Opción B — Netlify
+## Dirección de la web y dominio propio
 
-1. Corré `npm run build`: se crea la carpeta `dist`.
-2. Entrá a [app.netlify.com/drop](https://app.netlify.com/drop) y arrastrá la carpeta `dist`.
+Hoy la web vive en **https://contreburgerapp.netlify.app**. Cuando se une el pull request a `main`, Netlify reemplaza ahí la web vieja por la nueva: **mismo link, tecnología nueva**.
 
-Cada vez que cambies `datos-del-local.js` o el diseño, volvé a correr el build y a publicar. Los precios y el stock **no** necesitan publicar: la web los busca en vivo.
+`contreburger.com` **no está registrado** (nadie lo compró). Si querés un dominio propio:
 
-## Conectar el dominio (contreburger.com)
-
-Es como cambiar la dirección en el cartel de la calle: el dominio pasa a apuntar al sitio nuevo.
-
-- **Firebase:** Console → Hosting → **Agregar dominio personalizado** → escribí `contreburger.com`. Firebase te muestra unos registros (tipo `A` y `TXT`). Copialos en el panel donde compraste el dominio (por ejemplo NIC.ar o donde tengas los DNS) y esperá unas horas. Repetí con `www.contreburger.com`.
-- **Netlify:** Site configuration → Domain management → **Add a domain**, y seguí las instrucciones. El proyecto viejo tiene un archivo `_redirects` de Netlify, así que el dominio puede estar hoy ahí: en ese caso primero quitalo del sitio viejo.
-
-Cuando el dominio ya apunte al sitio nuevo, MercadoPago devuelve a los clientes a `contreburger.com` (eso está en `functions/index.js`, constante `SITIO`).
+1. Compralo: `contreburger.com.ar` en [NIC.ar](https://nic.ar) o `contreburger.com` en cualquier registrador.
+2. En Netlify: *Domain management* → **Add a domain** y seguí las instrucciones.
+3. Cambiá la dirección en tres lugares: `src/datos-del-local.js` (`dominio`), `astro.config.mjs` (`site`) y `functions/index.js` (`SITIO`). Después subí el cambio y publicá el servidor de pagos.
 
 ## Bueno saber
 
-- **Calculadora:** quedó igual y guarda sus datos *en el navegador*. Los vas a seguir viendo sólo si entrás desde el mismo navegador y desde `contreburger.com` (en `localhost` aparece vacía).
+- **Calculadora:** quedó igual y guarda sus datos *en el navegador*. Los vas a seguir viendo sólo si entrás desde el mismo navegador y desde la misma dirección de la web (en `localhost` aparece vacía).
 - **Menú de respaldo:** si Firebase no responde mientras publicás, la web usa `src/data/menu-respaldo.json`. Para actualizarlo:
   ```powershell
   node scripts/actualizar-respaldo.mjs
