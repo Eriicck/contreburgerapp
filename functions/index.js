@@ -10,16 +10,16 @@ const mpAccessToken = defineSecret("MP_ACCESS_TOKEN");
 // Vuelve a la misma dirección desde donde pagó, SÓLO si es una dirección tuya.
 // Si no, vuelve a SITIO (la web publicada en Netlify).
 // Cuando compres un dominio propio, cambiá SITIO y agregalo a la lista.
-const SITIO = "https://contreburgerapp.netlify.app";
+const SITIO = "https://contreburger.netlify.app";
 const PROYECTO_FIREBASE = "contreburger-web";
-const SITIO_NETLIFY = "contreburgerapp";
+const SITIO_NETLIFY = "contreburger";
 const DIRECCIONES_PERMITIDAS = [
   SITIO,
   `https://${PROYECTO_FIREBASE}.web.app`,
   `https://${PROYECTO_FIREBASE}.firebaseapp.com`,
 ];
 const DIRECCIONES_DE_PRUEBA = [
-  // Vistas previas de Netlify: https://deploy-preview-1--contreburgerapp.netlify.app
+  // Vistas previas de Netlify: https://deploy-preview-1--contreburger.netlify.app
   new RegExp(`^https://[a-z0-9-]+--${SITIO_NETLIFY}\\.netlify\\.app$`),
   // Direcciones de prueba de Firebase: https://contreburger-web--prueba-xxxx.web.app
   new RegExp(`^https://${PROYECTO_FIREBASE}--[a-z0-9-]+\\.web\\.app$`),

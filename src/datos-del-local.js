@@ -8,7 +8,7 @@
 //   • Guardá el archivo y volvé a publicar (ver LEEME.md)
 //
 //  Productos, precios, stock, la cinta de arriba y el costo
-//  de envío se cambian desde el panel: contreburgerapp.netlify.app/admin
+//  de envío se cambian desde el panel: contreburger.netlify.app/admin
 //  (lo que está acá abajo de eso es sólo un respaldo).
 // ============================================================
 
@@ -43,7 +43,7 @@ export const local = {
 
   // Dirección de la página (sin barra al final). Si comprás un dominio propio, cambialo acá,
   // en astro.config.mjs (site) y en functions/index.js (SITIO).
-  dominio: 'https://contreburgerapp.netlify.app',
+  dominio: 'https://contreburger.netlify.app',
 };
 
 // --- Respaldo: se usa sólo si el panel/Firebase no responde ---

@@ -12,7 +12,7 @@ abrí la carpeta en el Explorador de Windows, hacé clic en la barra de direcci�
 
 | Quiero cambiar…                                    | Dónde                                    |
 |----------------------------------------------------|------------------------------------------|
-| Productos, precios, stock, fotos, cinta, envío     | El panel: `contreburgerapp.netlify.app/admin` (se ve al instante, sin publicar) |
+| Productos, precios, stock, fotos, cinta, envío     | El panel: `contreburger.netlify.app/admin` (se ve al instante, sin publicar) |
 | Qué productos van en "Los más pedidos" del inicio  | El panel → Productos → interruptor **Destacado** |
 | Teléfono, WhatsApp, dirección, horarios, redes     | `src/datos-del-local.js` (y después publicar) |
 | Quién es el dueño                                  | `firestore.rules` y `storage.rules`       |
@@ -74,7 +74,7 @@ Una sola vez. Pensalo como cambiar la cerradura antes de mudarte.
 
 ## Probar MercadoPago antes de publicar
 
-En tu compu (`localhost`) el pago no se puede probar completo, porque MercadoPago necesita devolverte a una dirección `https`. Usá la **vista previa de Netlify** del pull request (por ejemplo `https://deploy-preview-1--contreburgerapp.netlify.app`): es privada y no toca la web en vivo.
+En tu compu (`localhost`) el pago no se puede probar completo, porque MercadoPago necesita devolverte a una dirección `https`. Usá la **vista previa de Netlify** del pull request (por ejemplo `https://deploy-preview-1--contreburger.netlify.app`): es privada y no toca la web en vivo.
 
 1. Abrí la vista previa en el celular y hacé **una compra real chica**, por ejemplo el producto más barato, pagando con MercadoPago.
 2. Revisá que pase todo: pagás → volvés a esa misma dirección → aparece **"¡Pago aprobado!"** → el botón arma el mensaje de WhatsApp.
@@ -82,20 +82,20 @@ En tu compu (`localhost`) el pago no se puede probar completo, porque MercadoPag
 
 En las vistas previas, Netlify muestra abajo una barra ("Collaborate / Log in") que puede tapar botones: cerrala con la **X**, o apagala en Netlify → *Deploy Previews* → **Netlify Drawer**.
 
-El servidor de pagos sólo devuelve al cliente a direcciones tuyas: `contreburgerapp.netlify.app`, sus vistas previas, `contreburger-web.web.app` o las direcciones de prueba de Firebase. Cualquier otra vuelve a `contreburgerapp.netlify.app`.
+El servidor de pagos sólo devuelve al cliente a direcciones tuyas: `contreburger.netlify.app`, sus vistas previas, `contreburger-web.web.app` o las direcciones de prueba de Firebase. Cualquier otra vuelve a `contreburger.netlify.app`.
 
 ## Publicar la web
 
 La web se publica en **Netlify**, conectado al repositorio de GitHub `Eriicck/contreburgerapp`:
 
-- Lo que se sube a la rama **`main`** se publica solo en **https://contreburgerapp.netlify.app** (la web en vivo).
+- Lo que se sube a la rama **`main`** se publica solo en **https://contreburger.netlify.app** (la web en vivo).
 - Lo que se sube a otra rama con un pull request abierto genera una **vista previa** con su propio link, sin tocar la web en vivo.
 
 Cada vez que cambies `datos-del-local.js` o el diseño, hay que subirlo a GitHub. Los precios y el stock **no**: la web los busca en vivo desde el panel.
 
 ## Dirección de la web y dominio propio
 
-Hoy la web vive en **https://contreburgerapp.netlify.app**. Cuando se une el pull request a `main`, Netlify reemplaza ahí la web vieja por la nueva: **mismo link, tecnología nueva**.
+Hoy la web vive en **https://contreburger.netlify.app**. Cuando se une el pull request a `main`, Netlify reemplaza ahí la web vieja por la nueva: **mismo link, tecnología nueva**.
 
 `contreburger.com` **no está registrado** (nadie lo compró). Si querés un dominio propio:
 
